@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Quest – Seneca Bobcat Edition</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#2b0000, #000);
+  color: #ffd369;
+  text-align: center;
+  padding: 20px;
+}
+
+.game-box {
+  max-width: 1000px;
+  margin: auto;
+  background: #111;
+  border: 4px solid #ffd369;
+  border-radius: 16px;
+  padding: 25px;
+}
+
+h1 { margin-bottom: 5px; }
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: #2b0000;
+  color: #ffd369;
+}
+
+button:hover {
+  background: #ffd369;
+  color: black;
+}
+
+.correct { background: #2ecc71 !important; color: black; }
+.wrong { background: #c0392b !important; color: white; }
+
+input {
+  padding: 10px;
+  width: 90%;
+  margin-bottom: 10px;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #report, #report * { visibility: visible; }
+  #report {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐾 Vocabulary Quest</h1>
+<p><strong>Seneca Bobcat Edition • Lists 1–12</strong></p>
+
+<div class="game-box">
+  <input id="studentName" placeholder="Student Name">
+  <input id="classPeriod" placeholder="Class / Period">
+
+  <h2 id="definition">Click Start to Begin</h2>
+  <div id="choices"></div>
+
+  <button onclick="nextQuestion()">▶ Start / Next</button>
+  <button onclick="endGame()">⏹ End Game (Out of Time)</button>
+
+  <p>
+    ✅ Score: <span id="score">0</span> |
+    📘 Progress: <span id="progress">0</span>/<span id="total"></span>
+  </p>
+</div>
+
+<div id="report"></div>
+
+<script>
+// ==============================
+// COMPLETE VOCABULARY (PDF 1–12)
+// ==============================
+const vocab = [
+  {w:"Abate", d:"To become less intense or widespread"},
+  {w:"Abdicate", d:"To formally give up power or responsibility"},
+  {w:"Apostasy", d:"The abandonment of a religious or political belief"},
+  {w:"Braise", d:"To cook by browning then simmering with liquid"},
+  {w:"Broach", d:"To bring up a sensitive topic"},
+  {w:"Caftan", d:"A long flowing garment"},
+  {w:"Corpulence", d:"The condition of being fat"},
+  {w:"Fugacious", d:"Fleeting; lasting a short time"},
+  {w:"Fulcrum", d:"The pivot point of a lever"},
+  {w:"Fusty", d:"Stale or musty smelling"},
+  {w:"Midge", d:"A small flying insect"},
+  {w:"Novella", d:"A short novel"},
+  {w:"Nuance", d:"A subtle distinction"},
+  {w:"Serpigo", d:"A spreading skin disease"},
+  {w:"Temate", d:"Arranged in groups of three"},
+  {w:"Eloquent", d:"Fluent or persuasive in speech"},
+  {w:"Meticulous", d:"Showing great attention to detail"},
+  {w:"Ubiquitous", d:"Present everywhere"},
+  {w:"Sycophant", d:"One who flatters for advantage"},
+  {w:"Ephemeral", d:"Lasting a very short time"},
+  {w:"Sagacious", d:"Wise; showing good judgment"},
+  {w:"Pernicious", d:"Gradually harmful"},
+  {w:"Aplomb", d:"Self-confidence"},
+  {w:"Voracious", d:"Having a huge appetite"},
+  {w:"Cacophony", d:"A harsh mixture of sounds"},
+  {w:"Abhor", d:"To hate deeply"},
+  {w:"Abject", d:"Extremely bad or hopeless"},
+  {w:"Abstract", d:"Existing in thought only"},
+  {w:"Activate", d:"To make active"},
+  {w:"Reactant", d:"A substance involved in a reaction"},
+  {w:"Transact", d:"To conduct business"},
+  {w:"Zoology", d:"The study of animals"},
+  {w:"Zygote", d:"A fertilized egg cell"},
+  {w:"Heterozygous", d:"Having two different genetic traits"},
+  {w:"Ascribe", d:"To attribute a cause"},
+  {w:"Intractable", d:"Difficult to control"},
+  {w:"Recalcitrant", d:"Stubbornly resistant"},
+  {w:"Impetus", d:"A stimulating force"},
+  {w:"Perspicacious", d:"Quick to understand"},
+  {w:"Absquatulate", d:"To leave suddenly"},
+  {w:"Cognizant", d:"Aware"},
+  {w:"Gourmand", d:"One who eats excessively"},
+  {w:"Indefatigable", d:"Tireless"},
+  {w:"Kismet", d:"Fate or destiny"},
+  {w:"Lachrymose", d:"Tearful"},
+  {w:"Meliority", d:"Improvement"},
+  {w:"Miscreant", d:"Wrongdoer"},
+  {w:"Propound", d:"To propose"},
+  {w:"Ailurophile", d:"A cat lover"},
+  {w:"Alliaceous", d:"Garlic-like"},
+  {w:"Arboreal", d:"Relating to trees"},
+  {w:"Bodega", d:"A small grocery store"},
+  {w:"Boreal", d:"Northern"},
+  {w:"Facetious", d:"Inappropriately humorous"},
+  {w:"Foudroyant", d:"Striking suddenly"},
+  {w:"Fructiferous", d:"Fruit-bearing"},
+  {w:"Fulgurant", d:"Flashing like lightning"},
+  {w:"Nanoid", d:"Extremely small"},
+  {w:"Aptitude", d:"Natural ability"},
+  {w:"Dinghy", d:"A small boat"},
+  {w:"Arroyo", d:"A dry stream bed"},
+  {w:"Dossier", d:"A collection of documents"},
+  {w:"Corollary", d:"A natural result"},
+  {w:"Coy", d:"Shy or evasive"},
+  {w:"Cunning", d:"Clever in a deceptive way"},
+  {w:"Dole", d:"Charitable aid"},
+  {w:"Eerie", d:"Strange or spooky"},
+  {w:"Elixir", d:"A magical or healing liquid"},
+  {w:"Extrude", d:"To force out"},
+  {w:"Fathom", d:"To understand"},
+  {w:"Fluke", d:"A lucky accident"},
+  {w:"Gaseous", d:"Like gas"},
+  {w:"Postulate", d:"To assume as true"},
+  {w:"Oscillation", d:"Regular back-and-forth motion"},
+  {w:"Humility", d:"Modesty"},
+  {w:"Adulation", d:"Excessive praise"},
+  {w:"Lividity", d:"Postmortem skin discoloration"},
+  {w:"Tenuous", d:"Weak or slight"},
+  {w:"Squelch", d:"To crush or suppress"},
+  {w:"Vitriolic", d:"Harshly bitter"},
+  {w:"Subterfuge", d:"Deceptive trick"},
+  {w:"Epistemology", d:"The study of knowledge"},
+  {w:"Nepotism", d:"Favoritism toward family"},
+  {w:"Niveous", d:"Snowy white"},
+  {w:"Novitiate", d:"Beginner stage"},
+  {w:"Nubilous", d:"Cloudy or vague"},
+  {w:"Patsy", d:"A scapegoat"},
+  {w:"Pejorative", d:"Disparaging"},
+  {w:"Perfunctory", d:"Done with little effort"},
+  {w:"Petulant", d:"Childishly sulky"},
+  {w:"Verborrhea", d:"Excessive talking"},
+  {w:"Vilipend", d:"To harshly criticize"}
+];
+
+document.getElementById("total").innerText = vocab.length;
+
+// ==============================
+// GAME LOGIC (Adaptive)
+// ==============================
+let pool = [...vocab];
+let weakWords = [];
+let score = 0;
+let attempts = 0;
+let current = null;
+const stats = {};
+vocab.forEach(v => stats[v.w] = {wrong:0});
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function nextQuestion(){
+  if(pool.length===0){
+    pool = shuffle(weakWords);
+    weakWords = [];
+    if(pool.length===0) return endGame();
+  }
+
+  current = pool.shift();
+  attempts++;
+
+  document.getElementById("progress").innerText = attempts;
+  document.getElementById("definition").innerText = current.d;
+  document.getElementById("choices").innerHTML = "";
+
+  shuffle([current.w, ...shuffle(vocab).slice(0,3).map(v=>v.w)])
+    .forEach(c=>{
+      let b=document.createElement("button");
+      b.textContent=c;
+      b.onclick=()=>check(c,b);
+      document.getElementById("choices").appendChild(b);
+    });
+}
+
+function check(c,b){
+  document.querySelectorAll("#choices button").forEach(x=>x.disabled=true);
+  if(c===current.w){
+    b.className="correct";
+    score++;
+  } else {
+    b.className="wrong";
+    stats[current.w].wrong++;
+    weakWords.push(current);
+  }
+  document.getElementById("score").innerText=score;
+}
+
+function endGame(){
+  const name = studentName.value || "Student";
+  const period = classPeriod.value || "N/A";
+  const accuracy = attempts?Math.round((score/attempts)*100):0;
+
+  let badge = accuracy===100?"🏆 PERFECT BOBCAT":
+              accuracy>=90?"⭐ VOCABULARY CHAMPION":"🐾 Bobcat in Training";
+
+  const missed = Object.entries(stats).filter(([_,s])=>s.wrong>0);
+
+  document.getElementById("report").innerHTML = `
+  <div class="game-box" id="report">
+    <h2>📄 Vocabulary Quest Report</h2>
+    <p><strong>Name:</strong> ${name}</p>
+    <p><strong>Class:</strong> ${period}</p>
+    <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
+    <p><strong>Score:</strong> ${score}/${attempts} (${accuracy}%)</p>
+    <p><strong>Badge:</strong> ${badge}</p>
+    <h3>Words to Practice</h3>
+    <ul>${missed.length?missed.map(([w,s])=>`<li>${w} (${s.wrong})</li>`).join(""):"<li>None!</li>"}</ul>
+    <button onclick="window.print()">🖨 Print / Save PDF</button>
+    <button onclick="location.reload()">🔁 Restart</button>
+  </div>`;
+}
+</script>
+
+</body>
+</html>
